@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar { background-color: #343a40; }
+        .tab-content { padding: 20px; }
+        .low-stock { color: red; font-weight: bold; }
+        .notification-badge { position: relative; }
+        .notification-badge .badge { position: absolute; top: -10px; right: -10px; }
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 1050; }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="fas fa-boxes"></i> Inventory Management</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#admin" data-bs-toggle="tab">Admin Site</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#manager" data-bs-toggle="tab">Manager Site</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#user" data-bs-toggle="tab">User Site</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="mainContent">
+        <!-- Tab Content -->
+        <div class="container mt-4">
+            <div class="tab-content">
+                <!-- Admin Site -->
+                <div class="tab-pane fade" id="admin">
+                    <h2><i class="fas fa-cog"></i> Admin Site</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>User Management</h4>
+                            <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addUserModal">Add User</button>
+                            <table class="table table-striped">
+                                <thead><tr><th>Name</th><th>Role</th><th>Actions</th></tr></thead>
+                                <tbody id="adminUsersTable">
+                                    <tr><td>John Doe</td><td>Manager</td><td><button class="btn btn-sm btn-danger">Remove</button></td></tr>
+                                    <tr><td>Jane Smith</td><td>User</td><td><button class="btn btn-sm btn-danger">Remove</button></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>System Settings</h4>
+                            <form id="settingsForm">
+                                <div class="mb-3">
+                                    <label for="lowStockThreshold" class="form-label">Low Stock Threshold</label>
+                                    <input type="number" class="form-control" id="lowStockThreshold" value="10">
+                                </div>
+                                <button type="submit" class="btn btn-success">Save Settings</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h4>Inventory Overview</h4>
+                        <p>Total Items: <span id="totalItemsAdmin">0</span></p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addItemModal">Add Item</button>
+                        <table class="table table-striped mt-3">
+                            <thead><tr><th>Item Name</th><th>Category</th><th>Stock</th><th>Actions</th></tr></thead>
+                            <tbody id="adminInventoryTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Manager Site -->
+                <div class="tab-pane fade show active" id="manager">
+                    <h2><i class="fas fa-chart-line"></i> Manager Site</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Inventory Management</h4>
+                            <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addItemModal">Add Item</button>
+                            <input type="text" class="form-control mb-3" id="searchInventory" placeholder="Search Inventory">
+                            <table class="table table-striped">
+                                <thead><tr><th>Item Name</th><th>Category</th><th>Stock</th><th>Actions</th></tr></thead>
+                                <tbody id="managerInventoryTable"></tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Reports & Approvals</h4>
+                            <button class="btn btn-info mb-3">Generate Report</button>
+                            <h5>Pending Requests</h5>
+                            <ul class="list-group" id="pendingRequests">
+                                <li class="list-group-item">User: Jane - Requested 5 Laptops <button class="btn btn-sm btn-success ms-2">Approve</button></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Site -->
+                <div class="tab-pane fade" id="user">
+                    <h2><i class="fas fa-user"></i> User Site</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>View Inventory</h4>
+                            <input type="text" class="form-control mb-3" id="userSearchInventory" placeholder="Search Inventory">
+                            <table class="table table-striped">
+                                <thead><tr><th>Item Name</th><th>Category</th><th>Stock</th><th>Request</th></tr></thead>
+                                <tbody id="userInventoryTable"></tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>My Requests</h4>
+                            <ul class="list-group" id="userRequests">
+                                <li class="list-group-item">Requested 2 Monitors - Status: Pending</li>
+                            </ul>
+                            <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#requestItemModal">Request Item</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <!-- Add User Modal -->
+        <div class="modal fade" id="addUserModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add User</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="addUserForm">
+                            <div class="mb-3">
+                                <label for="userName" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="userName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="userRole" class="form-label">Role</label>
+                                <select class="form-control" id="userRole" required>
+                                    <option value="User">User</option>
+                                    <option value="Manager">Manager</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add User</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Item Modal -->
+        <div class="modal fade" id="addItemModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                    <h5 class="modal-title">Add Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addItemForm">
+                        <div class="mb-3">
+                            <label for="itemName" class="form-label">Item Name</label>
+                            <input type="text" class="form-control" id="itemName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="itemCategory" class="form-label">Category</label>
+                            <input type="text" class="form-control" id="itemCategory" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="itemStock" class="form-label">Stock</label>
+                            <input type="number" class="form-control" id="itemStock" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Item</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Request Item Modal -->
+        <div class="modal fade" id="requestItemModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Request Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="requestItemForm">
+                        <div class="mb-3">
+                            <label for="requestItemName" class="form-label">Item Name</label>
+                            <input type="text" class="form-control" id="requestItemName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="requestQuantity" class="form-label">Quantity</label>
+                            <input type="number" class="form-control" id="requestQuantity" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample inventory data
+        let inventory = [
+            { name: 'Laptop', category: 'Electronics', stock: 5 },
+            { name: 'Monitor', category: 'Electronics', stock: 15 },
+            { name: 'Chair', category: 'Furniture', stock: 8 },
+            { name: 'Pen', category: 'Office Supplies', stock: 50 }
+        ];
+
+        // Low stock threshold
+        let lowStockThreshold = 10;
+
+        // Function to render inventory tables
+        function renderInventory(tableId, editable = false) {
+            const table = document.getElementById(tableId);
+            table.innerHTML = '';
+            inventory.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.category}</td>
+                    <td class="${item.stock < lowStockThreshold ? 'low-stock' : ''}">${item.stock}</td>
+                    <td>${editable ? `<button class="btn btn-sm btn-danger" onclick="deleteItem(${index})">Delete</button>` : '<button class="btn btn-sm btn-primary" onclick="requestItem(\'' + item.name + '\')">Request</button>'}</td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        // Function to delete item
+        function deleteItem(index) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                inventory.splice(index, 1);
+                renderInventory('adminInventoryTable', true);
+                renderInventory('managerInventoryTable', true); // Allow delete for manager
+                renderInventory('userInventoryTable', false);
+                document.getElementById('totalItemsAdmin').textContent = inventory.length;
+                checkLowStock();
+            }
+        }
+
+        // Function to request item
+        function requestItem(name) {
+            document.getElementById('requestItemName').value = name;
+            new bootstrap.Modal(document.getElementById('requestItemModal')).show();
+        }
+
+        // Function to check and show low stock notifications
+        function checkLowStock() {
+            const lowStockItems = inventory.filter(item => item.stock < lowStockThreshold);
+            const badge = document.querySelector('.notification-badge .badge');
+            if (badge) badge.textContent = lowStockItems.length;
+
+            // Clear existing toasts
+            document.getElementById('toastContainer').innerHTML = '';
+
+            lowStockItems.forEach(item => {
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.innerHTML = `
+                    <div class="toast-header">
+                        <strong class="me-auto">Low Stock Alert</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">${item.name} has low stock (${item.stock} units).</div>
+                `;
+                document.getElementById('toastContainer').appendChild(toast);
+                const bsToast = new bootstrap.Toast(toast);
+                bsToast.show();
+            });
+        }
+
+        // Add notification badge to inventory tab
+        document.querySelector('a[href="#manager"]').classList.add('notification-badge');
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-danger';
+        badge.textContent = '0';
+        document.querySelector('.notification-badge').appendChild(badge);
+
+        // Settings form submit (change threshold)
+        document.getElementById('settingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            lowStockThreshold = parseInt(document.getElementById('lowStockThreshold').value);
+            renderInventory('adminInventoryTable', true);
+            renderInventory('managerInventoryTable', true);
+            renderInventory('userInventoryTable', false);
+            checkLowStock();
+            alert('Settings saved!');
+        });
+
+        // Event listeners for forms
+        document.getElementById('addItemForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('itemName').value;
+            const category = document.getElementById('itemCategory').value;
+            const stock = parseInt(document.getElementById('itemStock').value);
+            inventory.push({ name, category, stock });
+            renderInventory('adminInventoryTable', true);
+            renderInventory('managerInventoryTable', true);
+            renderInventory('userInventoryTable', false);
+            document.getElementById('totalItemsAdmin').textContent = inventory.length;
+            checkLowStock();
+            bootstrap.Modal.getInstance(document.getElementById('addItemModal')).hide();
+            document.getElementById('addItemForm').reset();
+        });
+
+        document.getElementById('addUserForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('userName').value;
+            const role = document.getElementById('userRole').value;
+            const table = document.getElementById('adminUsersTable');
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${name}</td><td>${role}</td><td><button class="btn btn-sm btn-danger">Remove</button></td>`;
+            table.appendChild(row);
+            bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
+            document.getElementById('addUserForm').reset();
+        });
+
+        document.getElementById('requestItemForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const itemName = document.getElementById('requestItemName').value;
+            const quantity = document.getElementById('requestQuantity').value;
+            const list = document.getElementById('userRequests');
+            const li = document.createElement('li');
+            li.className = 'list-group-item';
+            li.textContent = `Requested ${quantity} ${itemName} - Status: Pending`;
+            list.appendChild(li);
+            bootstrap.Modal.getInstance(document.getElementById('requestItemModal')).hide();
+            document.getElementById('requestItemForm').reset();
+        });
+
+        // Search functionality
+        document.getElementById('searchInventory').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#managerInventoryTable tr');
+            rows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+            });
+        });
+
+        document.getElementById('userSearchInventory').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#userInventoryTable tr');
+            rows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+            });
+        });
+
+        // Initial render and checks
+        renderInventory('adminInventoryTable', true);
+        renderInventory('managerInventoryTable', true); // Allow actions for manager
+        renderInventory('userInventoryTable', false);
+        document.getElementById('totalItemsAdmin').textContent = inventory.length;
+        checkLowStock();
+    </script>
+</body>
+</html>

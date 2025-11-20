@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System (IMS)</title>
+    <style>
+        /* (Same professional CSS as before – included for completeness) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        .tab {
+            overflow: hidden;
+            background: #34495e;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .tab button {
+            background: transparent;
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 20px;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .tab button:hover {
+            background: #2c3e50;
+            transform: translateY(-2px);
+        }
+        .tab button.active {
+            background: #3498db;
+            border-bottom: 3px solid #2980b9;
+        }
+        .tabcontent {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        tr:hover {
+            background: #e8f4fd;
+            transition: background 0.3s ease;
+        }
+        .alert {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+            outline: none;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+        @media (max-width: 768px) {
+            .container { margin: 10px; padding: 10px; }
+            .tab button { padding: 10px; font-size: 14px; }
+            table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Inventory Management System (IMS)</h1>
+        <div class="tab">
+            <button class="tablinks active" onclick="openTab(event, 'Stock')">Stock Control</button>
+            <button class="tablinks" onclick="openTab(event, 'Orders')">Order Processing</button>
+            <button class="tablinks" onclick="openTab(event, 'Monitor')">Inventory Monitoring</button>
+        </div>
+
+        <div id="Stock" class="tabcontent" style="display: block;">
+            <h2>Stock Control</h2>
+            <table id="inventoryTable">
+                <thead><tr><th>ID</th><th>Name</th><th>Quantity</th><th>Price</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <h3>Add Item</h3>
+            <label>Name:</label> <input type="text" id="addName" placeholder="e.g., Keyboard">
+            <label>Qty:</label> <input type="number" id="addQty" placeholder="e.g., 15">
+            <label>Price:</label> <input type="number" id="addPrice" placeholder="e.g., 50">
+            <button onclick="addItem()">➕ Add Item</button>
+            <br><br>
+            <h3>Edit Item</h3>
+            <label>ID:</label> <input type="number" id="editId" placeholder="e.g., 2">
+            <label>New Qty:</label> <input type="number" id="editQty" placeholder="e.g., 10">
+            <button onclick="editItem()">✏️ Edit Quantity</button>
+            <br><br>
+            <h3>Delete Item</h3>
+            <label>ID:</label> <input type="number" id="deleteId" placeholder="e.g., 2">
+            <button onclick="deleteItem()">🗑️ Delete Item</button>
+            <br><br>
+            <h3>Find Item</h3>
+            <label>Name:</label> <input type="text" id="findName" placeholder="e.g., Mouse">
+            <button onclick="findItem()">🔍 Find</button>
+        </div>
+
+        <div id="Orders" class="tabcontent">
+            <h2>Order Processing</h2>
+            <label>Item ID:</label> <input type="number" id="orderId" placeholder="e.g., 2">
+            <label>Qty to Order:</label> <input type="number" id="orderQty" placeholder="e.g., 10">
+            <button onclick="processOrder()">📦 Process Order</button>
+            <p id="orderStatus" class="success"></p>
+        </div>
+
+        <div id="Monitor" class="tabcontent">
+            <h2>Inventory Monitoring</h2>
+            <h3>Settings</h3>
+            <label>Low Stock Threshold:</label> <input type="number" id="thresholdInput" value="5" min="1" placeholder="e.g., 5">
+            <button onclick="saveThreshold()">💾 Save Threshold</button>
+            <p id="thresholdStatus" class="success">Current Threshold: 5 (Alerts when quantity < 5)</p>
+            <br>
+            <button onclick="generateReport()">📊 Generate Live Report</button>
+            <button onclick="checkNotifications()">🔔 Check Notifications</button>
+            <br><br>
+            <textarea id="reportArea" rows="10" readonly placeholder="Report will appear here..."></textarea>
+        </div>
+    </div>
+    <footer>&copy; 2025 IMS - Efficient Inventory Management</footer>
+
+    <script>
+        let inventory = {
+            1: { name: "Laptop", quantity: 10, price: 1000 },
+            2: { name: "Mouse", quantity: 3, price: 20 }
+        };
+        let lowStockThreshold = 5;
+
+        function updateTable() {
+            const tbody = document.querySelector('#inventoryTable tbody');
+            tbody.innerHTML = '';
+            for (let id in inventory) {
+                let alertClass = inventory[id].quantity < lowStockThreshold ? ' class="alert"' : '';
+                tbody.innerHTML += `<tr><td>${id}</td><td>${inventory[id].name}</td><td>${inventory[id].quantity}</td><td>$${inventory[id].price}${alertClass ? ' [LOW STOCK ALERT]' : ''}</td></tr>`;
+            }
+        }
+
+        function saveThreshold() {
+            const newThreshold = parseInt(document.getElementById('thresholdInput').value);
+            if (isNaN(newThreshold) || newThreshold < 1) {
+                alert('❌ Please enter a valid threshold (positive number).');
+                return;
+            }
+            lowStockThreshold = newThreshold;
+            document.getElementById('thresholdStatus').textContent = `✅ Current Threshold: ${lowStockThreshold} (Alerts when quantity < ${lowStockThreshold})`;
+            updateTable();
+            alert(`✅ Threshold saved! Low stock alerts now trigger at < ${lowStockThreshold}.`);
+        }
+
+        function addItem() {
+            const name = document.getElementById('addName').value.trim();
+            const qty = parseInt(document.getElementById('addQty').value);
+            const price = parseFloat(document.getElementById('addPrice').value);
+            if (!name || isNaN(qty) || isNaN(price)) {
+                alert('❌ Please fill all fields correctly.');
+                return;
+            }
+            const newId = Math.max(...Object.keys(inventory)) + 1;
+            inventory[newId] = { name, quantity: qty, price };
+            updateTable();
+            document.getElementById('addName').value = '';
+            document.getElementById('addQty').value = '';
+            document.getElementById('addPrice').value = '';
+            alert('✅ Item added in seconds!');
+        }
+
+        function editItem() {
+            const id = parseInt(document.getElementById('editId').value);
+            const qty = parseInt(document.getElementById('editQty').value);
+            if (isNaN(id) || isNaN(qty)) {
+                alert('❌ Please enter valid ID and quantity.');
+                return;
+            }
+            if (inventory[id]) {
+                inventory[id].quantity = qty;
+                updateTable();
+                alert('✅ Item updated!');
+            } else {
+                alert('❌ Item not found.');
+            }
+        }
+
+        function deleteItem() {
+            const id = parseInt(document.getElementById('deleteId').value);
+            if (isNaN(id)) {
+                alert('❌ Please enter a valid ID.');
+                return;
+            }
+            if (inventory[id]) {
+                const itemName = inventory[id].name;
+                delete inventory[id];
+                updateTable();
+                document.getElementById('deleteId').value = '';
+                alert(`✅ Item "${itemName}" (ID ${id}) deleted successfully!`);
+            } else {
+                alert('❌ Item not found.');
+            }
+        }
+
+        function findItem() {
+            const name = document.getElementById('findName').value.toLowerCase().trim();
+            if (!name) {
+                alert('❌ Please enter a name.');
+                return;
+            }
+            const found = Object.keys(inventory).filter(id => inventory[id].name.toLowerCase() === name);
+            if (found.length) {
+                alert(`🔍 Found: ${found.map(id => `ID ${id}: ${inventory[id].name}, Qty ${inventory[id].quantity}`).join('\n')}`);
+            } else {
+                alert('❌ Item not found.');
+            }
+        }
+
+        function processOrder() {
+            const id = parseInt(document.getElementById('orderId').value);
+            const qty = parseInt(document.getElementById('orderQty').value);
+            if (isNaN(id) || isNaN(qty)) {
+                alert('❌ Please enter valid ID and quantity.');
+                return;
+            }
+            if (inventory[id]) {
+                inventory[id].quantity += qty;
+                updateTable();
+                document.getElementById('orderStatus').textContent = `✅ Order processed! ${inventory[id].name} now has ${inventory[id].quantity} units.`;
+            } else {
+                document.getElementById('orderStatus').textContent = '❌ Item not found.';
+            }
+        }
+
+        function generateReport() {
+            const totalItems = Object.keys(inventory).length;
+            const totalValue = Object.values(inventory).reduce((sum, item) => sum + item.quantity * item.price, 0);
+            let report = `📊 Live Report (Threshold: ${lowStockThreshold}):\nTotal Items: ${totalItems}\nTotal Value: $${totalValue}\n\nDetailed:\n`;
+            for (let id in inventory) {
+                const value = inventory[id].quantity * inventory[id].price;
+                const lowNote = inventory[id].quantity < lowStockThreshold ? ' [Low Stock]' : '';
+                report += `- ${inventory[id].name}: ${inventory[id].quantity} units, Value: $${value}${lowNote}\n`;
+            }
+            report += '\nUse for decision-making (e.g., reorder low items).';
+            document.getElementById('reportArea').value = report;
+        }
+
+        function checkNotifications() {
+            const lowStock = Object.values(inventory).filter(item => item.quantity < lowStockThreshold).map(item => item.name);
+            if (lowStock.length) {
+                alert(`🔔 Notifications: Reorder ${lowStock.join(', ')} (Threshold: ${lowStockThreshold})`);
+            } else {
+                alert(`✅ No low stock alerts (Threshold: ${lowStockThreshold}).`);
+            }
+        }
+
+        function openTab(evt, tabName) {
+            const tabcontent = document.getElementsByClassName('tabcontent');
+            for (let i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = 'none';
+            }
+            const tablinks = document.getElementsByClassName('tablinks');
+            for (let i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(' active', '');
+            }
+            document.getElementById(tabName).style.display = 'block';
+            evt.currentTarget.className += ' active';
+        }
+
+        updateTable(); // Initial load
+    </script>
+</body>
+</html>
